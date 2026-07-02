@@ -1,0 +1,508 @@
+/* Base Reset & Variables */
+:root {
+    --primary-color: #005e95; /* ArcGIS premium blue */
+    --primary-hover: #004573;
+    --danger-color: #d9381e;
+    --danger-hover: #b52914;
+    --success-color: #2b8047;
+    --success-hover: #1e5c30;
+    --bg-dark: #1a1a1a;
+    --bg-light: #f4f6f8;
+    --border-color: #e0e5e9;
+    --text-color: #2c2c2c;
+    --text-subcard: #5a5a5a;
+    --nav-height: 60px;
+    --panel-width: 440px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-light);
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* App Layout Grid */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Header/Toolbar styling */
+.app-header {
+    height: var(--nav-height);
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 1000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--primary-color);
+    letter-spacing: 0.5px;
+}
+
+.brand-logo i {
+    margin-right: 6px;
+}
+
+.separator {
+    color: var(--border-color);
+    font-weight: 300;
+}
+
+.badge {
+    background-color: #e2f1ff;
+    color: var(--primary-color);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#storyTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+    outline: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 4px 8px;
+    transition: all 0.2s ease;
+}
+
+#storyTitle[contenteditable="true"] {
+    background-color: #f0f7ff;
+    border-color: #a3cbf3;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Base buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+    background-color: #ffffff;
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: #f7f9fa;
+    border-color: #cbd3d9;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background-color: var(--success-hover);
+}
+
+.btn-danger {
+    background-color: #fff0ed;
+    color: var(--danger-color);
+}
+
+.btn-danger:hover {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.btn-add-slide {
+    width: 100%;
+    justify-content: center;
+    border: 2px dashed #9bc3e6;
+    background-color: #f0f7ff;
+    color: var(--primary-color);
+    padding: 16px;
+    font-size: 15px;
+    border-radius: 8px;
+}
+
+.btn-add-slide:hover {
+    background-color: #e1efff;
+    border-color: var(--primary-color);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* Sidecar Layout Split Pane */
+.sidecar-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Left Narrative Panel (Scrollable Sidecar) */
+.narrative-panel {
+    width: var(--panel-width);
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #ffffff;
+    border-right: 1px solid var(--border-color);
+    position: relative;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Story Cover Section */
+.story-cover {
+    padding: 60px 40px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #fafbfc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    min-height: 400px;
+}
+
+.story-cover h2 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    outline: none;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.story-cover h2[contenteditable="true"] {
+    background-color: #f0f7ff;
+}
+
+.story-cover p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #4a5568;
+    margin-bottom: 24px;
+    outline: none;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.story-cover p[contenteditable="true"] {
+    background-color: #f0f7ff;
+}
+
+.cover-meta {
+    font-size: 13px;
+    color: #718096;
+}
+
+.scroll-down-indicator {
+    margin-top: auto;
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #a0aec0;
+    font-size: 12px;
+}
+
+.animate-bounce {
+    animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* Custom Slides Container */
+.slides-container {
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Narrative Slide Block (Sidecar panels) */
+.narrative-slide {
+    margin: 0 24px;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.narrative-slide:hover {
+    border-color: #cbd5e0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.narrative-slide.active {
+    border-color: var(--primary-color);
+    box-shadow: 0 6px 16px rgba(0, 94, 149, 0.08);
+}
+
+.narrative-slide.active::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 60%;
+    background-color: var(--primary-color);
+    border-radius: 0 4px 4px 0;
+}
+
+/* Slide Cover / Read View */
+.slide-view-mode h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #1a202c;
+}
+
+.slide-view-mode .slide-notes {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #4a5568;
+    white-space: pre-wrap;
+}
+
+/* Slide Editor View (Inputs) */
+.slide-edit-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.slide-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.slide-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.slide-actions button {
+    background: none;
+    border: none;
+    color: #a0aec0;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.1s ease;
+}
+
+.slide-actions button:hover {
+    color: var(--text-color);
+}
+
+.slide-actions .delete-slide-btn:hover {
+    color: var(--danger-color);
+}
+
+.slide-input-title,
+.slide-input-tooltip {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    outline: none;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.slide-input-title {
+    font-weight: 600;
+}
+
+.slide-input-tooltip {
+    font-size: 13.5px;
+    font-weight: 400;
+}
+
+.slide-input-title:focus,
+.slide-input-tooltip:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 1px rgba(0, 94, 149, 0.2);
+}
+
+.slide-input-notes {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    outline: none;
+    min-height: 100px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.slide-input-notes:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 1px rgba(0, 94, 149, 0.2);
+}
+
+.slide-geo-indicator {
+    font-size: 11px;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.slide-geo-indicator i {
+    color: var(--primary-color);
+}
+
+/* Edit Mode Panel at Bottom of sidebar */
+.editor-panel-actions {
+    padding: 24px;
+    border-top: 1px solid var(--border-color);
+    background-color: #fafbfc;
+}
+
+/* Right sticky map section */
+.media-panel {
+    flex: 1;
+    height: 100%;
+    position: relative;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+/* Map overlay editor widget (bottom-left overlay on map) */
+.map-overlay-editor {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    max-width: 320px;
+    pointer-events: auto;
+}
+
+.overlay-card {
+    background-color: #ffffff;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border-color);
+}
+
+.overlay-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 6px;
+}
+
+.overlay-card p {
+    font-size: 12px;
+    color: #4a5568;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+/* Custom map popup styles */
+.leaflet-popup-content-wrapper {
+    border-radius: 6px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.15);
+    font-family: inherit;
+}
+
+.leaflet-popup-content {
+    font-size: 13.5px;
+    margin: 12px 16px;
+    line-height: 1.4;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+

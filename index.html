@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArcGIS-style StoryMap with Sidecar View</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Top Navigation -->
+        <header class="app-header">
+            <div class="header-left">
+                <span class="brand-logo"><i class="fa-solid fa-map-location-dot"></i> ArcGIS StoryMaps</span>
+                <span class="separator">|</span>
+                <h1 id="storyTitle" contenteditable="false">My Scenic Journey</h1>
+                <span class="badge">Sidecar Layout</span>
+            </div>
+            <div class="header-right">
+                <button id="toggleEditBtn" class="btn btn-secondary">
+                    <i class="fa-solid fa-pen"></i> Edit Story
+                </button>
+                <button id="exportBtn" class="btn btn-primary">
+                    <i class="fa-solid fa-download"></i> Save/Export
+                </button>
+                <button id="importBtn" class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+                    <i class="fa-solid fa-upload"></i> Load
+                </button>
+                <input type="file" id="importFile" style="display: none;" accept=".json">
+            </div>
+        </header>
+
+        <!-- Main Content (Sidecar Split Layout) -->
+        <div class="sidecar-layout">
+            <!-- Left Side: Narrative Panel (Docked panel) -->
+            <aside class="narrative-panel" id="narrativePanel">
+                <!-- Cover Section -->
+                <div class="story-cover" id="storyCover">
+                    <h2 id="coverTitle" contenteditable="false">My Scenic Journey</h2>
+                    <p id="coverSubtitle" contenteditable="false">Explore the world's most breathtaking places with this interactive GIS sidecar story.</p>
+                    <div class="cover-meta">
+                        <span>By Storyteller</span> • <span>June 2026</span>
+                    </div>
+                    <div class="scroll-down-indicator">
+                        <span>Scroll to start story</span>
+                        <i class="fa-solid fa-chevron-down animate-bounce"></i>
+                    </div>
+                </div>
+
+                <!-- Custom Slides Container -->
+                <div class="slides-container" id="slidesContainer">
+                    <!-- Slides will be injected dynamically here -->
+                </div>
+
+                <!-- Editor Actions (hidden in preview mode) -->
+                <div class="editor-panel-actions" id="editorActions" style="display: none;">
+                    <button id="addSlideBtn" class="btn btn-add-slide">
+                        <i class="fa-solid fa-plus"></i> Add New Slide
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Right Side: Sticky Media Panel (Interactive Map) -->
+            <main class="media-panel">
+                <div id="map"></div>
+                
+                <!-- Map editing overlays (only shown in Edit Mode) -->
+                <div class="map-overlay-editor" id="mapEditorOverlay" style="display: none;">
+                    <div class="overlay-card">
+                        <h4>📍 Slide Map Location Controller</h4>
+                        <p>Pan & zoom the map to your preferred view for the active slide, then click:</p>
+                        <button id="captureViewBtn" class="btn btn-success btn-sm">
+                            <i class="fa-solid fa-camera"></i> Capture This Map View for Slide
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Script file -->
+    <script src="script.js"></script>
+</body>
+</html>
