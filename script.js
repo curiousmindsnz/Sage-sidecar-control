@@ -4,6 +4,167 @@ let map;
 let mapMarkers = [];
 let activeSlideId = null;
 
+// --- Map Layer Definitions ---
+const tileLayers = {
+    voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap contributors © CartoDB',
+        subdomains: 'abcd',
+        maxZoom: 20
+    }),
+    streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, USGS, and the GIS User Community',
+        maxZoom: 20
+    }),
+    topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, TomTom, and others',
+        maxZoom: 20
+    }),
+    satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+        maxZoom: 20
+    }),
+    dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap contributors © CartoDB',
+        subdomains: 'abcd',
+        maxZoom: 20
+    })
+};
+
+let currentTileLayer = tileLayers.voyager;
+
+// --- Map Rotation State ---
+let mapRotation = 0;
+let isRotating = false;
+let startAngle = 0;
+let startRotation = 0;
+
+// --- Custom Marker Icon Generator ---
+function getMarkerIcon(isActive) {
+    return L.divIcon({
+        className: `custom-marker ${isActive ? 'active-marker bounce-6s' : ''}`,
+        html: `
+            <div class="marker-pin-wrapper">
+                <div class="marker-pin"></div>
+                <div class="marker-dot"></div>
+            </div>
+        `,
+        iconSize: [30, 42],
+        iconAnchor: [15, 42],
+        popupAnchor: [0, -38],
+        tooltipAnchor: [0, -42]
+    });
+}
+
+// --- Map Rotation (Right-Click Drag Globe style) ---
+function initMapRotation() {
+    const mapContainer = document.getElementById('map');
+    if (!mapContainer) return;
+
+    function getMouseAngle(e, rect) {
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+    }
+
+    mapContainer.addEventListener('mousedown', (e) => {
+        if (e.button === 2) { // Right Click
+            isRotating = true;
+            const rect = mapContainer.getBoundingClientRect();
+            startAngle = getMouseAngle(e, rect);
+            startRotation = mapRotation;
+            mapContainer.style.cursor = 'grabbing';
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isRotating) return;
+        const rect = mapContainer.getBoundingClientRect();
+        const currentAngle = getMouseAngle(e, rect);
+        const angleDiff = currentAngle - startAngle;
+        
+        mapRotation = (startRotation + angleDiff) % 360;
+        mapContainer.style.transform = `rotate(${mapRotation}deg) scale(1.3)`;
+
+        // Update compass needle immediately to reflect true North
+        const needle = document.getElementById('compassNeedle');
+        if (needle) {
+            needle.style.transform = `rotate(${-mapRotation}deg)`;
+        }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+        if (e.button === 2 && isRotating) {
+            isRotating = false;
+            mapContainer.style.cursor = '';
+        }
+    });
+
+    mapContainer.addEventListener('contextmenu', (e) => {
+        e.preventDefault(); // Prevent standard right-click context menu
+    });
+}
+
+// --- Map Options (Tile Layer Switcher) ---
+function initMapLayerSwitcher() {
+    const switcher = document.getElementById('mapLayerSwitcher');
+    if (!switcher) return;
+
+    switcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('.layer-btn');
+        if (!btn) return;
+
+        const layerKey = btn.getAttribute('data-layer');
+        if (!tileLayers[layerKey]) return;
+
+        // Remove active class from other buttons
+        switcher.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+        // Add to clicked button
+        btn.classList.add('active');
+
+        // Swap Leaflet layers
+        map.removeLayer(currentTileLayer);
+        currentTileLayer = tileLayers[layerKey];
+        currentTileLayer.addTo(map);
+    });
+}
+
+// --- Compass Controller ---
+function initCompass() {
+    let lastLatLng = null;
+
+    map.on('movestart', () => {
+        lastLatLng = map.getCenter();
+    });
+
+    map.on('move', () => {
+        if (!lastLatLng) return;
+        const currentLatLng = map.getCenter();
+        const dy = currentLatLng.lat - lastLatLng.lat;
+        const dx = currentLatLng.lng - lastLatLng.lng;
+        
+        if (dx !== 0 || dy !== 0) {
+            // Calculate direction angle of map translation (dx is east-west, dy is north-south)
+            let angle = Math.atan2(dx, dy) * (180 / Math.PI);
+            
+            const needle = document.getElementById('compassNeedle');
+            if (needle) {
+                needle.style.transform = `rotate(${angle - mapRotation}deg)`;
+            }
+        }
+        lastLatLng = currentLatLng;
+    });
+
+    map.on('moveend', () => {
+        const needle = document.getElementById('compassNeedle');
+        if (needle) {
+            // Snap needle back to dynamic North (taking map rotation into account)
+            needle.style.transform = `rotate(${-mapRotation}deg)`;
+        }
+    });
+}
+
 // Default / initial story data
 let storyData = {
     title: "My Scenic NYC Journey",
@@ -80,12 +241,13 @@ function init() {
         scrollWheelZoom: true
     }).setView([storyData.slides[0].lat, storyData.slides[0].lng], storyData.slides[0].zoom);
 
-    // Apply clean modern map tiles
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap contributors © CartoDB',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }).addTo(map);
+    // Apply the active layer
+    currentTileLayer.addTo(map);
+
+    // Initialize Map Options Controls, Rotation & Compass
+    initMapLayerSwitcher();
+    initMapRotation();
+    initCompass();
 
     // Listen for import events
     importFileEl.addEventListener('change', handleImport);
@@ -124,12 +286,19 @@ function renderStory() {
     slidesContainer.innerHTML = '';
 
     storyData.slides.forEach((slide, index) => {
-        // Create Leaflet Marker
-        const marker = L.marker([slide.lat, slide.lng]).addTo(map);
+        const isActive = slide.id === activeSlideId;
+        // Create Leaflet Marker with Custom Pin
+        const marker = L.marker([slide.lat, slide.lng], {
+            icon: getMarkerIcon(isActive)
+        }).addTo(map);
         marker.bindPopup(`<strong>${slide.title}</strong>`);
         
-        // Add dynamic hover tooltip (either custom tooltip, or fall back to slide title)
-        const hoverText = slide.tooltip !== undefined && slide.tooltip !== "" ? slide.tooltip : (slide.title || 'Location');
+        // Add dynamic hover tooltip showing both the place name (title) in bold and any custom tooltip description
+        let hoverText = `<strong class="tooltip-title">${slide.title}</strong>`;
+        if (slide.tooltip && slide.tooltip.trim() !== "") {
+            hoverText += `<div class="tooltip-subtitle">${slide.tooltip}</div>`;
+        }
+
         marker.bindTooltip(hoverText, {
             permanent: false,
             direction: 'top',
@@ -146,6 +315,25 @@ function renderStory() {
         slideEl.className = `narrative-slide ${slide.id === activeSlideId ? 'active' : ''}`;
         slideEl.setAttribute('data-id', slide.id);
         slideEl.id = `panel_${slide.id}`;
+
+        // Link hovering over the narrative slide card to open/close map tooltips
+        slideEl.addEventListener('mouseenter', () => {
+            const markerMatch = mapMarkers.find(me => me.id === slide.id);
+            if (markerMatch) {
+                markerMatch.marker.openTooltip();
+                markerMatch.marker.getElement()?.classList.add('hover-marker');
+            }
+        });
+
+        slideEl.addEventListener('mouseleave', () => {
+            const markerMatch = mapMarkers.find(me => me.id === slide.id);
+            if (markerMatch) {
+                if (slide.id !== activeSlideId) {
+                    markerMatch.marker.closeTooltip();
+                }
+                markerMatch.marker.getElement()?.classList.remove('hover-marker');
+            }
+        });
 
         if (isEditMode) {
             // Edit Mode Form
@@ -307,6 +495,12 @@ function selectActiveSlide(slideId, scrollIntoView = false) {
     if (slideId === 'cover') return;
 
     activeSlideId = slideId;
+
+    // Update marker icons to highlight active
+    mapMarkers.forEach(me => {
+        const isActive = me.id === slideId;
+        me.marker.setIcon(getMarkerIcon(isActive));
+    });
 
     // Sync highlight class UI
     document.querySelectorAll('.narrative-slide').forEach(s => {

@@ -70,6 +70,42 @@
             <main class="media-panel">
                 <div id="map"></div>
                 
+                <!-- Map controls: Compass & Layer Switcher -->
+                <div class="map-controls-container-tr">
+                    <!-- Compass Widget -->
+                    <div class="map-compass" id="mapCompass" title="Compass (North is Up)">
+                        <div class="compass-dial">
+                            <span class="cardinal letter-n">N</span>
+                            <span class="cardinal letter-e">E</span>
+                            <span class="cardinal letter-s">S</span>
+                            <span class="cardinal letter-w">W</span>
+                            <div class="compass-needle" id="compassNeedle">
+                                <div class="needle-north"></div>
+                                <div class="needle-south"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Layer Switcher -->
+                    <div class="map-layer-switcher" id="mapLayerSwitcher">
+                        <button class="layer-btn active" data-layer="voyager" title="Carto Voyager">
+                            <i class="fa-solid fa-map"></i>
+                        </button>
+                        <button class="layer-btn" data-layer="streets" title="ArcGIS Streets">
+                            <i class="fa-solid fa-road"></i>
+                        </button>
+                        <button class="layer-btn" data-layer="topo" title="ArcGIS Topo">
+                            <i class="fa-solid fa-mountain"></i>
+                        </button>
+                        <button class="layer-btn" data-layer="satellite" title="ArcGIS Satellite">
+                            <i class="fa-solid fa-satellite"></i>
+                        </button>
+                        <button class="layer-btn" data-layer="dark" title="Carto Dark">
+                            <i class="fa-solid fa-moon"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Map editing overlays (only shown in Edit Mode) -->
                 <div class="map-overlay-editor" id="mapEditorOverlay" style="display: none;">
                     <div class="overlay-card">
